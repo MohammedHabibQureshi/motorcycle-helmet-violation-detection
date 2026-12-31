@@ -1,0 +1,13 @@
+ultralytics==8.4.174
+torch==2.14.1+cu126
+torchvision==0.29.1+cu126
+torchaudio==2.11.0+cu126
+opencv-python==4.10.0.84
+numpy==1.26.4
+pillow==10.3.0
+pyyaml==6.0.1
+tqdm==4.66.4
+# OCR engines (optional - install one)
+# paddlepaddle==2.6.1
+# paddleocr==2.7.3
+# easyocr==1.7.1

@@ -1,0 +1,106 @@
+# Runtime data - NOT for git (database, processed evidence, crops)
+runtime_data/
+
+# Training outputs - large files, NOT for cloning
+# Only exclude the large weight files, keep directory structure references
+# Model checkpoints are provided separately
+model_training/
+# Exclude actual .pt weight files
+*.pt
+# Exclude training run outputs (logs, images)
+model_training/code/HelmetViolation/runs/
+# Exclude datasets (provide separately or via download script)
+model_training/datasets/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.python-version
+*.manifest
+*.spec
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+env.bak/
+.venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Model checkpoints - keep directory structure but not weights
+*.pt
+!weights.pt
+
+# Large video files
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment files with secrets
+.env
+.env.local
+*.pyc
+*.pyo
+
+# Test outputs
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Model training runs - keep best models referenced
+runs/
+!.gitignore
+
+# User-specific configs
+.claude/
+*.local.json
+settings.local.json

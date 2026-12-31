@@ -1,0 +1,86 @@
+project:
+  name: "Helmet Violation Detection"
+  version: "1.0.0"
+
+model:
+  path: "D:/projects/Helmet-detection/model_training/code/HelmetViolation/runs/detect/helmet_yolo11s_full_512/weights/best.pt"
+  confidence: 0.25
+  image_size: 512
+  device: "auto"
+
+classes:
+  0: "BikeWithRider"
+  1: "NoHelmet"
+  2: "Helmet"
+  3: "Number_Plate"
+
+video:
+  default_fps: 25
+  reconnect_enabled: true
+  reconnect_delay: 5
+  max_reconnect_attempts: 10
+  recording_enabled: false
+  annotated_output_enabled: true
+  output_codec: "mp4v"
+
+tracking:
+  enabled: true
+  tracker: "bytetrack.yaml"
+  track_buffer: 30
+  match_thresh: 0.8
+
+association:
+  minimum_confidence: 0.60
+  allow_ambiguous_state: true
+  iou_threshold: 0.3
+  center_distance_threshold: 0.5
+
+violation:
+  temporal_confirmation_enabled: true
+  minimum_confirmed_frames: 5
+  event_cooldown_seconds: 10
+  max_track_age: 30
+
+ocr:
+  enabled: false
+  engine: "paddleocr"
+  manual_review_on_low_confidence: true
+  confidence_threshold: 0.7
+
+storage:
+  root: "D:/projects/Helmet-detection/runtime_data"
+  evidence_subdir: "evidence"
+  recordings_subdir: "recordings"
+  candidate_crops_subdir: "candidate_crops"
+  database_subdir: "database"
+  logs_subdir: "logs"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_enabled: true
+  console_enabled: true
+
+evidence:
+  root: "D:/projects/Helmet-detection/runtime_data/evidence"
+  save_head_crop: true
+  save_bike_crop: true
+  save_plate_crop: true
+  save_full_frame: true
+  save_clip: true
+  clip_pre_frames: 30
+  clip_post_frames: 30
+  clip_fps: 25
+  crop_padding: 10
+
+dataset:
+  root: "D:/projects/Helmet-detection/runtime_data/candidate_crops"
+  collect_all_candidates: false
+  collect_violations: true
+  collect_ambiguous: true
+  max_samples_per_event: 3
+
+interface:
+  theme: "dark"
+  preview_enabled: true
+  preview_scale: 1.0
