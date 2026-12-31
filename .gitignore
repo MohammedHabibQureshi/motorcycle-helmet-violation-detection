@@ -104,3 +104,4 @@ runs/
 .claude/
 *.local.json
 settings.local.json
+CLAUDE.md
