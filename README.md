@@ -49,8 +49,8 @@ Each violation event tracks:
 
 ```bash
 # Clone the repository
-git clone https://github.com/MohammedHabibQureshi/Helmet_Violation.git
-cd Helmet_Violation
+git clone https://github.com/MohammedHabibQureshi/motorcycle-helmet-violation-detection.git
+cd motorcycle-helmet-violation-detection
 
 # Navigate to application directory
 cd Code_base
@@ -81,26 +81,57 @@ model:
 
 > **Where to get the model:** Train your own using the dataset/training scripts in `model_training/` (excluded from git), or contact the author for the pre-trained checkpoint.
 
-### Running the Detection
+---
+
+## Run with Your Videos / Streams
 
 From `Code_base/` directory:
 
 ```bash
-# Run on a video file (headless, fastest)
-python -m interface.cli --source "path/to/your/video.mp4" --no-record
+# Basic run (file path)
+python -m interface.cli --source "path/to/your/video.mp4"
 
-# Run with preview window (shows annotated frames)
+# With live preview window
 python -m interface.cli --source "path/to/your/video.mp4" --show
 
-# Run with frame skipping for faster processing
-# Processes every Nth frame (e.g., --skip-frames 3 = 25% of frames)
-python -m interface.cli --source "path/to/video.mp4" --show --skip-frames 3
+# Save annotated output video
+python -m interface.cli --source "path/to/your/video.mp4" --output "path/to/output/annotated.mp4"
 
-# Run with OCR enabled (requires paddleocr installation)
-python -m interface.cli --source "path/to/video.mp4" --ocr --no-record
+# With OCR enabled (requires paddleocr or easyocr installed)
+python -m interface.cli --source "path/to/your/video.mp4" --ocr
+
+# Webcam (index 0)
+python -m interface.cli --source 0 --show
+
+# RTSP stream
+python -m interface.cli --source "rtsp://user:pass@ip:554/stream" --show
+
+# Custom model checkpoint (overrides config.yaml)
+python -m interface.cli --source video.mp4 --model "path/to/custom.pt"
+
+# Adjust confidence threshold
+python -m interface.cli --source video.mp4 --confidence 0.3
+
+# Process every N frames (for speed)
+python -m interface.cli --source video.mp4 --skip-frames 2
 ```
 
-### Running Tests
+### CLI Options Reference
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--source` | Video file, webcam index (0), or RTSP URL | Required |
+| `--show` | Show live preview window | False |
+| `--output` | Save annotated video to file | None |
+| `--ocr` | Enable license plate OCR | False |
+| `--model` | Custom model checkpoint path | From config.yaml |
+| `--confidence` | Detection confidence threshold | 0.25 |
+| `--skip-frames` | Process every Nth frame (speed) | 1 |
+| `--no-record` | Don't save evidence/clips | False |
+
+---
+
+## Running Tests
 
 ```bash
 cd Code_base
@@ -128,10 +159,9 @@ The system generates (all in `runtime_data/`, which is **git-ignored**):
 ## Project Structure
 
 ```
-Helmet_Violation/
+motorcycle-helmet-violation-detection/
 ├── .gitignore              # Excludes runtime data, models, databases
 ├── README.md               # This file
-├── CLAUDE.md               # Development notes
 ├── Code_base/              # Application source code
 │   ├── interface/          # CLI & GUI (PySide6)
 │   ├── detection/          # YOLO model wrapper
