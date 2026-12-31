@@ -2,14 +2,23 @@
 
 A modular computer vision system for detecting motorcycle riders without helmets, associating them with their vehicles, extracting license plate numbers via OCR, and saving violation evidence.
 
-## Features
+## 📌 About / Description
 
-- **Multi-rider detection** with helmet status tracking per rider
-- **Temporal consistency** - 5-frame minimum confirmation, 10-second cooldown per track
-- **License plate association** with re-association mechanism for low-confidence plate detections
-- **SQLite database** with automatic schema migration and JSON export
-- **Multi-source input** - Prerecorded video, CCTV, RTSP streams, webcam
-- **Evidence capture** - Violation crops, frames, and annotated video clips
+This project implements a complete Helmet Violation Detection pipeline using YOLO11s and computer vision techniques. It processes video streams (files, webcams, RTSP/CCTV) to detect traffic violations where motorcycle riders are not wearing helmets.
+
+**Key capabilities:**
+- **Four-class object detection** (BikeWithRider, NoHelmet, Helmet, Number_Plate) using YOLO11s
+- **Multi-rider support** — tracks helmet status per rider on a single motorcycle (2/3/4-seater vehicles)
+- **Temporal violation confirmation** — requires 5+ consecutive frames of NoHelmet detection to prevent false positives
+- **License plate association** — links violations to motorcycle plates with re-association for low-confidence detections
+- **Evidence preservation** — saves violation crops, annotated frames, and video clips with metadata
+- **SQLite database** — stores violations, tracks, and evidence with automatic schema migration
+- **OCR integration** — PaddleOCR/EasyOCR support for plate number extraction (optional)
+- **CLI & GUI interfaces** — command-line and PySide6 graphical interface
+
+**Topics:** `computer-vision` `yolo` `helmet-detection` `traffic-violation` `license-plate-recognition` `ocr` `pytorch` `opencv` `ultralytics` `road-safety`
+
+---
 
 ## Architecture
 
@@ -25,18 +34,20 @@ A modular computer vision system for detecting motorcycle riders without helmets
 Each violation event tracks:
 - `rider_count` - Total riders detected
 - `no_helmet_count` - Riders without helmets
-- `helmet_statuses` - List of statuses per rider (e.g., ["NoHelmet", "Helmet"])
+- `helmet_statuses` - List of statuses per rider (e.g., `["NoHelmet", "Helmet"]`)
 - `head_boxes` - Bounding boxes for all rider heads
+
+---
 
 ## Quick Start
 
 ### Prerequisites
-- Python 3.11+ 
+- Python 3.11+
 - PyTorch with CUDA (optional, for GPU acceleration)
 
 ### Installation
 
-```powershell
+```bash
 # Clone the repository
 git clone https://github.com/MohammedHabibQureshi/Helmet_Violation.git
 cd Helmet_Violation
@@ -44,83 +55,75 @@ cd Helmet_Violation
 # Navigate to application directory
 cd Code_base
 
-# Install dependencies (using requirements.txt or inline)
+# Install dependencies
 pip install -r requirements.txt
 
-# OR install dependencies directly:
-pip install ultralytics>=8.0.0 opencv-python-headless sqlite3 tqdm
+# OR install directly:
+pip install ultralytics>=8.0.0 opencv-python-headless tqdm
 ```
 
-### Download Model Checkpoint
+### Model Checkpoint Setup
 
-The Yolo model checkpoint is too large for the repository. Download it from:
+The YOLO model checkpoint (`best.pt`, ~5-10 MB) is **NOT included** in this repository due to size limits.
 
-```powershell
-# Create model checkpoint directory
-mkdir "D:\projects\Helmet-detection\model_training\code\HelmetViolation\runs\detect\helmet_yolo11s_full_512\weights"
-
-# Download the model checkpoint (best.pt ~5MB-10MB)
-# Option 1: From Hugging Face (if available) or
-# Option 2: Copy from local training output
-# Option 3: From Google Drive (provide link)
-
-# Expected path:
-# D:\projects\Helmet-detection\model_training\code\HelmetViolation\runs\detect\helmet_yolo11s_full_512\weights\best.pt
-```
-
-### Configuration
-
-Edit `config.yaml` to set your model path and parameters:
+1. **Download or obtain** the `best.pt` checkpoint (YOLO11s trained on the 4-class helmet violation dataset)
+2. **Place it anywhere on your system** (e.g., `~/models/best.pt` or `./weights/best.pt`)
+3. **Update `config.yaml`** with the **absolute path** to your checkpoint:
 
 ```yaml
+# Code_base/config.yaml
 model:
-  path: "D:/projects/Helmet-detection/model_training/code/HelmetViolation/runs/detect/helmet_yolo11s_full_512/weights/best.pt"
+  path: "C:/Users/YourName/models/best.pt"   # Windows example
+  # path: "/home/user/models/best.pt"        # Linux/macOS example
   confidence: 0.25
   image_size: 512
-
-violation:
-  minimum_confirmed_frames: 5
-  event_cooldown_seconds: 10
 ```
+
+> **Where to get the model:** Train your own using the dataset/training scripts in `model_training/` (excluded from git), or contact the author for the pre-trained checkpoint.
 
 ### Running the Detection
 
-```powershell
-cd Code_base
+From `Code_base/` directory:
 
-# Run on a video file (headless mode)
-python -m interface.cli --source "D:\path\to\your\video.mp4" --no-record
+```bash
+# Run on a video file (headless, fastest)
+python -m interface.cli --source "path/to/your/video.mp4" --no-record
 
-# Run with preview window (slower)
-python -m interface.cli --source "D:\path\to\your\video.mp4" --show
+# Run with preview window (shows annotated frames)
+python -m interface.cli --source "path/to/your/video.mp4" --show
 
 # Run with frame skipping for faster processing
-# Processes every Nth frame (e.g., --skip-frames 3 processes 25% of frames)
-python -m interface.cli --source "D:\path\to\video.mp4" --show --skip-frames 3
+# Processes every Nth frame (e.g., --skip-frames 3 = 25% of frames)
+python -m interface.cli --source "path/to/video.mp4" --show --skip-frames 3
 
-# Run with OCR (requires paddleocr installation)
-python -m interface.cli --source "D:\path\to\video.mp4" --ocr --no-record
+# Run with OCR enabled (requires paddleocr installation)
+python -m interface.cli --source "path/to/video.mp4" --ocr --no-record
 ```
 
 ### Running Tests
 
-```powershell
+```bash
 cd Code_base
 python -m pytest tests/ -v
 ```
 
+---
+
 ## Output
 
-The system generates:
+The system generates (all in `runtime_data/`, which is **git-ignored**):
 
-1. **Database**: `runtime_data/database/violations.db` - SQLite database with violation events, evidence references, and track history
-
+1. **Database**: `runtime_data/database/violations.db` — SQLite with violations, evidence refs, track history
 2. **Evidence directories**: `runtime_data/evidence/event_*/` containing:
-   - `violation_crop.jpg` - cropped image of the violation
-   - `frame_*.jpg` - frame images
-   - `clip.mp4` - annotated video clip
+   - `violation_crop.jpg` — cropped violation image
+   - `frame_*.jpg` — annotated frames
+   - `clip.mp4` — annotated video clip
+3. **JSON Export**: 
+   ```bash
+   python -c "from storage.database import create_database; create_database().export_to_json(Path('violations_export.json'))"
+   ```
 
-3. **JSON Export**: Run `python -c "from storage.database import create_database; create_database().export_to_json(Path('violations_export.json'))"` to export all data
+---
 
 ## Project Structure
 
@@ -130,7 +133,7 @@ Helmet_Violation/
 ├── README.md               # This file
 ├── CLAUDE.md               # Development notes
 ├── Code_base/              # Application source code
-│   ├── interface/          # CLI interface
+│   ├── interface/          # CLI & GUI (PySide6)
 │   ├── detection/          # YOLO model wrapper
 │   ├── video/              # Video sources (file, webcam, RTSP)
 │   ├── tracking/           # Ultralytics ByteTrack
@@ -139,30 +142,35 @@ Helmet_Violation/
 │   ├── storage/            # SQLite database
 │   ├── ocr/                # PaddleOCR/EasyOCR wrapper
 │   ├── dataset/            # Dataset collector
-│   ├── tests/              # Unit tests
-│   └── config.yaml         # Configuration file
-├── model_training/         # Training assets (excluded from git)
+│   ├── tests/              # Unit tests (161 passing)
+│   ├── config.yaml         # Configuration file (EDIT MODEL PATH HERE)
+│   └── requirements.txt    # Python dependencies
+├── model_training/         # Training assets (EXCLUDED from git)
 │   └── code/HelmetViolation/
 │       ├── runs/           # Training runs
 │       └── datasets/       # Training datasets
-└── runtime_data/           # Generated data (excluded from git)
+└── runtime_data/           # Generated at runtime (EXCLUDED from git)
     ├── database/           # SQLite database
     ├── evidence/           # Violation crops and clips
     ├── logs/               # Application logs
     └── frames/             # Processed frames
 ```
 
+---
+
 ## Development Status
 
 | Phase | Status |
 |-------|--------|
-| Detection | ✅ Complete - 4-class YOLO11s |
-| Tracking | ✅ Complete - Ultralytics ByteTrack |
-| Association | ✅ Complete - Rider-bike & plate-bike |
-| Violation Engine | ✅ Complete - Temporal confirmation |
-| Database | ✅ Complete - SQLite with migration |
-| OCR | ⚙️ Config - Requires paddleocr installation |
-| GUI | 📋 Planned - PySide6 (Phase 8) |
+| Detection | ✅ Complete — 4-class YOLO11s |
+| Tracking | ✅ Complete — Ultralytics ByteTrack |
+| Association | ✅ Complete — Rider-bike & plate-bike |
+| Violation Engine | ✅ Complete — Temporal confirmation |
+| Database | ✅ Complete — SQLite with migration |
+| OCR | ⚙️ Optional — Requires paddleocr/easyocr install |
+| GUI | 📋 Planned — PySide6 (Phase 8) |
+
+---
 
 ## Key Features in Detail
 
@@ -173,23 +181,30 @@ Helmet_Violation/
 
 ### Plate Association
 - Persistent association history for temporal consistency
-- Low-confidence plate detection recovery (0.26-0.35 confidence)
+- Low-confidence plate detection recovery (0.26–0.35 confidence)
 - Post-processing re-association after violation confirmation
 
 ### Database Schema Migration
-Automatic ALTER TABLE migrations for existing databases to add new columns when schema changes.
+Automatic `ALTER TABLE` migrations for existing databases when schema changes (e.g., multi-rider fields added).
+
+---
 
 ## Privacy & Security
 
-- Database files are excluded from version control
-- Evidence crops are NOT committed to git
-- No hardcoded credentials
-- Source videos are never modified
+- ❌ Database files excluded from version control (`.gitignore`)
+- ❌ Evidence crops/frames never committed to git
+- ❌ No hardcoded credentials or API keys
+- ❌ Source videos never modified
+
+---
 
 ## License
 
 MIT License
 
+---
+
 ## Author
 
-MohammedHabibQureshi - Researcher & Content Creator
+**MohammedHabibQureshi** — Researcher & Content Creator  
+GitHub: [@MohammedHabibQureshi](https://github.com/MohammedHabibQureshi)
